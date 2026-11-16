@@ -14,8 +14,8 @@ class Wall(Object):
     size_y: int
     color: Object_color
 
-    def draw_wall(self, screen: pygame.Surface) -> None:
-        rect = pygame.Rect(self.pos_x, self.pos_y, self.size_x, self.size_y)
+    def draw_wall(self, screen: pygame.Surface, pos_x, pos_y) -> None:
+        rect = pygame.Rect(pos_x, pos_y, self.size_x, self.size_y)
         pygame.draw.rect(surface=screen, color=self.color, rect=rect)
 
 
