@@ -1,7 +1,9 @@
 import pygame
 from labyrinth.objects.wall import Wall
-from labyrinth.objects.object_enum import Object_color
+from labyrinth.objects.object_enum import Object_color, Object_name
 from labyrinth.map.map_interpreter import draw_lvl
+from labyrinth.characters.player import Player
+from labyrinth.objects.item import Item
 
 
 def main() -> None:
@@ -14,6 +16,12 @@ def main() -> None:
     lvl: list = draw_lvl("lvl1/map1.txt")
     TILE = 36
     wall = Wall(pos_x=0, pos_y=0, size_x=TILE, size_y=TILE, color=Object_color.GREEN)
+    player = Player(pos_x=TILE*2, pos_y=TILE*2, size_x=TILE, size_y=TILE, color=Object_color.RED)
+    coin1 = Item(name=Object_name.ITEM_COIN ,pos_x=TILE*5, pos_y=TILE*5, size_x=TILE, size_y=TILE, image=Object_color.YELLOW)
+    coin2 = Item(name=Object_name.ITEM_COIN ,pos_x=TILE*5, pos_y=TILE*5, size_x=TILE, size_y=TILE, image=Object_color.YELLOW)
+    coin3 = Item(name=Object_name.ITEM_COIN ,pos_x=TILE*5, pos_y=TILE*5, size_x=TILE, size_y=TILE, image="pink")
+    player.collect_item(coin2)
+    player.collect_item(coin3)
 
     while running:
         # poll for events
@@ -36,6 +44,11 @@ def main() -> None:
             pos_row+=1
         pos_row = 1
 
+        # player 
+        player.draw(screen)
+
+        coin1.draw_item(screen)
+        player.draw_inventory(screen, width=TILE)
 
         # flip() the display to put your work on screen
         pygame.display.flip()
