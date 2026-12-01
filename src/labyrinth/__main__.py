@@ -57,12 +57,43 @@ def main() -> None:
     lvl: list = draw_lvl("lvl1/map1.txt")
     TILE = 36
     wall = Wall(pos_x=0, pos_y=0, size_x=TILE, size_y=TILE, color=Object_color.GREEN)
+    
+    PLAYER_SPEED = 6
+    # one player is created for the game
     player = Player(pos_x=TILE*2, pos_y=TILE*2, size_x=TILE, size_y=TILE, color=Object_color.RED)
-    coin1 = Item(name=Object_name.ITEM_COIN ,pos_x=TILE*5, pos_y=TILE*5, size_x=TILE, size_y=TILE, image=Object_color.YELLOW)
-    coin2 = Item(name=Object_name.ITEM_COIN ,pos_x=TILE*5, pos_y=TILE*5, size_x=TILE, size_y=TILE, image=Object_color.YELLOW)
-    coin3 = Item(name=Object_name.ITEM_COIN ,pos_x=TILE*5, pos_y=TILE*5, size_x=TILE, size_y=TILE, image="pink")
-    player.collect_item(coin2)
-    player.collect_item(coin3)
+    
+    #create items - must be created after lvl is drawn, because items are created based on lvl
+    coins = []
+    torches = []
+
+    for row_index, row in enumerate(lvl):
+        for column_index, tile in enumerate(row):
+
+            pos_x = (column_index + 1) * TILE
+            pos_y = (row_index + 1) * TILE
+
+            if tile == "c":
+                coin = Item(
+                    name=Object_name.ITEM_COIN,
+                    pos_x=pos_x,
+                    pos_y=pos_y,
+                    size_x=TILE,
+                    size_y=TILE,
+                    image=Object_color.YELLOW
+                )
+
+                coins.append(coin)
+            if tile == "t":
+                torch = Item(
+                    name=Object_name.ITEM_TORCH,
+                    pos_x=pos_x,
+                    pos_y=pos_y,
+                    size_x=TILE,
+                    size_y=TILE,
+                    image=Object_color.ORANGE
+                )
+
+                torches.append(torch)
 
     while running:
         # poll for events
@@ -135,11 +166,44 @@ def main() -> None:
                 pos_row+=1
             pos_row = 1
 
-            # player 
+            # capture key presses
+            keys = pygame.key.get_pressed()
+
+            dx = 0
+            dy = 0
+
+            if keys[pygame.K_UP]:
+                dy = -PLAYER_SPEED
+
+            elif keys[pygame.K_DOWN]:
+                dy = PLAYER_SPEED
+
+            elif keys[pygame.K_LEFT]:
+                dx = -PLAYER_SPEED
+
+            elif keys[pygame.K_RIGHT]:
+                dx = PLAYER_SPEED
+
+            # move the player based on key presses and check for collisions
+            player.move(dx, dy, lvl, TILE)
+
             player.draw(screen)
 
-            coin1.draw_item(screen)
-            player.draw_inventory(screen, width=TILE)
+            # draw items and check for collisions with the player
+            for coin in coins:
+                coin.draw_item(screen)
+                if player.rect.colliderect(pygame.Rect(coin.pos_x, coin.pos_y, coin.size_x, coin.size_y)) and not coin.collected:
+                    coin.collected = True
+                    player.collect_item(coin)
+
+            for torch in torches:
+                torch.draw_item(screen)
+                if player.rect.colliderect(pygame.Rect(torch.pos_x, torch.pos_y, torch.size_x, torch.size_y)) and not torch.collected:
+                    torch.collected = True
+                    player.collect_item(torch)
+
+            # draw the player's inventory on the right side of the screen
+            player.draw_inventory(screen, (len(lvl[0])+ 5)*TILE, TILE, TILE)
 
         if state == "victory":
 
@@ -162,7 +226,7 @@ def main() -> None:
         # flip() the display to put your work on screen
         pygame.display.flip()
 
-        clock.tick(60)  # limits FPS to 60
+        clock.tick(45)  # limits FPS to 45
 
     pygame.quit()
 
