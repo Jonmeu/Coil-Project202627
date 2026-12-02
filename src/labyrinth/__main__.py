@@ -226,7 +226,7 @@ def main() -> None:
         # flip() the display to put your work on screen
         pygame.display.flip()
 
-        clock.tick(45)  # limits FPS to 45
+        clock.tick(50)  # limits FPS to 50
 
     pygame.quit()
 

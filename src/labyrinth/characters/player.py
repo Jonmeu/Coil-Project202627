@@ -4,7 +4,7 @@ from ..objects.object_enum import Object_name
 class Player(pygame.sprite.Sprite):
     def __init__(self, pos_x: int, pos_y: int, size_x: int, size_y: int, color: tuple) -> None:
         super().__init__()
-        self.image = pygame.Surface((size_x, size_y))
+        self.image = pygame.Surface((size_x-6, size_y-6))
         self.image.fill(color)
         self.rect = self.image.get_rect(topleft=(pos_x, pos_y))
         self.inventory = [] # list of item 
