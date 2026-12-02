@@ -17,6 +17,7 @@ class Wall(Object):
     def draw_wall(self, screen: pygame.Surface, pos_x, pos_y) -> None:
         rect = pygame.Rect(pos_x, pos_y, self.size_x, self.size_y)
         pygame.draw.rect(surface=screen, color=self.color, rect=rect)
+        pygame.draw.rect(surface=screen, color=Object_color.DARK_GREEN, rect=rect, width=2)
 
 
 __all__ = ["Wall"]

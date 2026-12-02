@@ -12,5 +12,9 @@ class Object_color(StrEnum):
     RED = "red"
     YELLOW = "yellow"
     ORANGE = "orange"
+    DARK_GREEN = "darkgreen"
+    FLOOR = "wheat"
+    START = "dodgerblue"
+    EXIT = "purple"
 
 __all__ = ["Object_name", "Object_color"]
