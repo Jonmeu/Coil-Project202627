@@ -62,7 +62,7 @@ def main() -> None:
     play_button = pygame.Rect(375, 485, 250, 58)
     victory_exit_button = pygame.Rect(375, 560, 250, 58)
 
-    PLAYER_SPEED = 6
+    #PLAYER_SPEED = 36
 
     level_number = 0
     level_changed = True
@@ -116,7 +116,8 @@ def main() -> None:
             lvl: list = draw_lvl(LEVELS[level_number]["file"])
             view_range: int = LEVELS[level_number]["view_range"]
             TILE = screen.get_height() // (len(lvl) + 2)
-            TILE = TILE - TILE % PLAYER_SPEED
+            #TILE = TILE - TILE % PLAYER_SPEED
+            PLAYER_SPEED = TILE 
             wall = Wall(pos_x=0, pos_y=0, size_x=TILE, size_y=TILE, color=Object_color.GREEN)
 
             # one player is created for the game
@@ -266,7 +267,7 @@ def main() -> None:
         # flip() the display to put your work on screen
         pygame.display.flip()
 
-        clock.tick(50)  # limits FPS to 50
+        clock.tick(20)  # limits FPS to 50
 
     pygame.quit()
 
