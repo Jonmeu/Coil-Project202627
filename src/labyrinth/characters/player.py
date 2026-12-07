@@ -5,10 +5,10 @@ from ..objects.object_enum import Object_name
 
 
 _PLAYER_IMAGE_FILES = {
-    "up": "player_back.jpg",
-    "down": "player_front.jpg",
-    "left": "player_left.jpg",
-    "right": "player_right.jpg",
+    "up": "player_up.png",
+    "down": "player_down.png",
+    "left": "player_left.png",
+    "right": "player_right.png",
 }
 
 
@@ -30,6 +30,12 @@ class Player(pygame.sprite.Sprite):
         self.collected_coins = 0
         self.collected_torches = 0
         self.inventory = [] # list of item 
+
+    def torches_collected_on_current_level(self) -> int:
+        return sum(
+            1 for item in self.inventory
+            if item.name == Object_name.ITEM_TORCH
+        )
 
     def draw(self, screen: pygame.Surface) -> None:
         screen.blit(self.image, self.rect)

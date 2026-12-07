@@ -10,7 +10,7 @@ from .object_enum import Object_name
 
 _ITEM_IMAGE_FILES = {
     Object_name.ITEM_COIN: "coin_1.png",
-    Object_name.ITEM_TORCH: "torch.jpg",
+    Object_name.ITEM_TORCH: "new_torch.png",
 }
 
 
