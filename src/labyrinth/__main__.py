@@ -122,10 +122,10 @@ def main() -> None:
             PLAYER_SPEED = TILE 
             wall = Wall(pos_x=0, pos_y=0, size_x=TILE, size_y=TILE, color=Object_color.GREEN)
 
-            # one player is created for the game
             start_row, start_column = find_tile(lvl, "S")
+            # set the player's position to the starting tile
             player.new_position(pos_x=(start_column + 1) * TILE, pos_y=(start_row + 1) * TILE, size=TILE)
-            
+            player.inventory.clear()
             #create items - must be created after lvl is drawn, because items are created based on lvl
             coins = []
             torches = []
@@ -156,7 +156,8 @@ def main() -> None:
                         )
 
                         torches.append(torch)
-
+            player.available_coins += len(coins)
+            player.available_torches += len(torches)
             level_changed = False
 
 

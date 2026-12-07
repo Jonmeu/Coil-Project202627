@@ -24,6 +24,11 @@ class Player(pygame.sprite.Sprite):
         self.direction_images = self.original_images.copy()
         self.image = self.direction_images[self.direction]
         self.rect = self.image.get_rect(topleft=(pos_x, pos_y))
+
+        self.available_coins = 0
+        self.available_torches = 0
+        self.collected_coins = 0
+        self.collected_torches = 0
         self.inventory = [] # list of item 
 
     def draw(self, screen: pygame.Surface) -> None:
@@ -92,6 +97,10 @@ class Player(pygame.sprite.Sprite):
 
     def collect_item(self, item) -> None:
         self.inventory.append(item)
+        if item.name == Object_name.ITEM_COIN:
+            self.collected_coins += 1
+        elif item.name == Object_name.ITEM_TORCH:
+            self.collected_torches += 1
 
     def draw_inventory(self, screen: pygame.Surface, x: int, y: int, TILE: int) -> None:
 
