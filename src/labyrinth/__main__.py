@@ -66,6 +66,8 @@ def main() -> None:
 
     level_number = 0
     level_changed = True
+    player = Player(pos_x=0, pos_y=0)
+    
 
     while running:
         # poll for events
@@ -122,8 +124,8 @@ def main() -> None:
 
             # one player is created for the game
             start_row, start_column = find_tile(lvl, "S")
-            player = Player(pos_x=(start_column + 1) * TILE, pos_y=(start_row + 1) * TILE, size_x=TILE, size_y=TILE, color=Object_color.RED)
-
+            player.new_position(pos_x=(start_column + 1) * TILE, pos_y=(start_row + 1) * TILE, size=TILE)
+            
             #create items - must be created after lvl is drawn, because items are created based on lvl
             coins = []
             torches = []
@@ -140,8 +142,7 @@ def main() -> None:
                             pos_x=pos_x,
                             pos_y=pos_y,
                             size_x=TILE,
-                            size_y=TILE,
-                            image=Object_color.YELLOW
+                            size_y=TILE
                         )
 
                         coins.append(coin)
@@ -151,8 +152,7 @@ def main() -> None:
                             pos_x=pos_x,
                             pos_y=pos_y,
                             size_x=TILE,
-                            size_y=TILE,
-                            image=Object_color.ORANGE
+                            size_y=TILE
                         )
 
                         torches.append(torch)

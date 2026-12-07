@@ -1,16 +1,41 @@
+from pathlib import Path
+
 import pygame
 from ..objects.object_enum import Object_name
 
+
+_PLAYER_IMAGE_FILES = {
+    "up": "player_back.jpg",
+    "down": "player_front.jpg",
+    "left": "player_left.jpg",
+    "right": "player_right.jpg",
+}
+
+
 class Player(pygame.sprite.Sprite):
-    def __init__(self, pos_x: int, pos_y: int, size_x: int, size_y: int, color: tuple) -> None:
+    def __init__(self, pos_x: int, pos_y: int) -> None:
         super().__init__()
-        self.image = pygame.Surface((size_x, size_y))
-        self.image.fill(color)
+        image_directory = Path(__file__).parent / "img"
+        self.original_images = {
+            direction: pygame.image.load(str(image_directory / image_file))
+            for direction, image_file in _PLAYER_IMAGE_FILES.items()
+        }
+        self.direction = "down"
+        self.direction_images = self.original_images.copy()
+        self.image = self.direction_images[self.direction]
         self.rect = self.image.get_rect(topleft=(pos_x, pos_y))
         self.inventory = [] # list of item 
 
     def draw(self, screen: pygame.Surface) -> None:
         screen.blit(self.image, self.rect)
+
+    def new_position(self, pos_x: int, pos_y: int, size: int) -> None:
+        self.direction_images = {
+            direction: pygame.transform.scale(image, (size, size))
+            for direction, image in self.original_images.items()
+        }
+        self.image = self.direction_images[self.direction]
+        self.rect = self.image.get_rect(topleft=(pos_x, pos_y))
 
     def check_collision(self, new_rect: pygame.Rect, lvl: list[str], TILE: int) -> bool:
 
@@ -42,6 +67,16 @@ class Player(pygame.sprite.Sprite):
         return False
 
     def move(self, dx: int, dy: int, lvl: list[str], TILE: int) -> None:
+        if dy < 0:
+            self.direction = "up"
+        elif dy > 0:
+            self.direction = "down"
+        elif dx < 0:
+            self.direction = "left"
+        elif dx > 0:
+            self.direction = "right"
+
+        self.image = self.direction_images[self.direction]
 
         # Calculate the player's next position
         new_rect = self.rect.copy()
@@ -101,14 +136,7 @@ class Player(pygame.sprite.Sprite):
             pos_x = x + column * cell_size
             pos_y = y + row * cell_size
 
-            rect = pygame.Rect(
-                pos_x,
-                pos_y,
-                item.size_x,
-                item.size_y
-            )
-
-            pygame.draw.rect(screen, item.image, rect)
+            screen.blit(item.image, (pos_x, pos_y))
 
         # Draw torches
         for i, item in enumerate(torches):
@@ -119,14 +147,7 @@ class Player(pygame.sprite.Sprite):
             pos_x = x + column * cell_size
             pos_y = y + (coin_rows + row) * cell_size
 
-            rect = pygame.Rect(
-                pos_x,
-                pos_y,
-                item.size_x,
-                item.size_y
-            )
-
-            pygame.draw.rect(screen, item.image, rect)
+            screen.blit(item.image, (pos_x, pos_y))
 
         # Draw the inventory border
         pygame.draw.rect(
