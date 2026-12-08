@@ -136,9 +136,9 @@ def draw_menu_background(surface):
     surface.blit(glow, (0, 0))
 
 
-def draw_hatch(surface, is_open):
+def draw_hatch(surface, is_open, y_offset=0):
     """Draw a hatch at ground level; when open it leads into the darkness below."""
-    x, y = 410, 315
+    x, y = 410, 315+y_offset
     width, height = 180, 112
 
     # A small patch of soil around the hatch - no raised frame.
@@ -277,10 +277,10 @@ def draw_hatch(surface, is_open):
 # START SCREEN
 # --------------------------------------------------
 
-def draw_menu(surface, mouse_pos, start_button, exit_button):
+def draw_menu(surface, mouse_pos, start_button, instructions_button, exit_button):
     """Draw the start screen with the closed hatch and the START / EXIT buttons."""
     draw_menu_background(surface)
-    draw_hatch(surface, is_open=False)
+    draw_hatch(surface, is_open=False, y_offset=-80)
 
     # Subtle panel behind the title
     title_panel = pygame.Rect(245, 35, 510, 115)
@@ -294,19 +294,56 @@ def draw_menu(surface, mouse_pos, start_button, exit_button):
     )
 
     draw_button(surface, start_button, "START", mouse_pos)
+    draw_button(surface, instructions_button, "HOW TO PLAY", mouse_pos)
     draw_button(surface, exit_button, "EXIT", mouse_pos)
 
     draw_text(
-        surface, "Discover what lies beyond the trail...",
+        surface, "Discover what lies beyond the trial...",
         FONT_SMALL, WHITE, (500, 635)
     )
+
+# --------------------------------------------------
+# INSTRUCTIONS SCREEN
+# --------------------------------------------------
+
+def draw_instructions(surface, mouse_pos, back_button):
+    """Draw the instructions screen using the same dark visual theme as the menu."""
+    draw_menu_background(surface)
+    draw_hatch(surface, is_open=False)
+
+    # Use a large panel to keep all instructions readable and within the screen.
+    panel = pygame.Rect(145, 105, 710, 510)
+    pygame.draw.rect(surface, (22, 35, 27), panel, border_radius=18)
+    pygame.draw.rect(surface, BUTTON_BORDER, panel, 2, border_radius=18)
+
+    draw_text(surface, "HOW TO PLAY", FONT_TITLE, WHITE, (500, 155))
+    pygame.draw.line(surface, BUTTON_BORDER, (220, 195), (780, 195), 2)
+
+    # Movement instructions.
+    draw_text(surface, "MOVE THROUGH THE MAZE", FONT_BUTTON, BUTTON_BORDER, (500, 235))
+    draw_text(surface, "Use the arrow keys or WASD to move.", FONT_SMALL, WHITE, (500, 270))
+
+    # Explain what each collectible does.
+    draw_text(surface, "COLLECTIBLE ITEMS", FONT_BUTTON, BUTTON_BORDER, (500, 330))
+    draw_text(surface, "Collect items along your route.", FONT_SMALL, WHITE, (500, 365))
+    draw_text(surface, "TORCHES - Expand your vision.", FONT_SMALL, WHITE, (500, 400))
+    draw_text(surface, "COINS - Measure your success.", FONT_SMALL, WHITE, (500, 430))
+
+    # Explain the objective.
+    draw_text(surface, "FIND THE EXIT", FONT_BUTTON, BUTTON_BORDER, (500, 485))
+    draw_text(
+        surface, "Find the hidden hatch and escape the labyrinth.",
+        FONT_SMALL, WHITE, (500, 520)
+    )
+
+    draw_button(surface, back_button, "BACK TO MENU", mouse_pos)
 
 
 # --------------------------------------------------
 # VICTORY SCREEN
 # --------------------------------------------------
 
-def draw_victory(surface, mouse_pos, play_button, exit_button, last_level=True):
+def draw_victory(surface, mouse_pos, play_button, exit_button, coins_collected, torches_collected, last_level=True):
     """Draw the screen shown after reaching an exit.
 
     After the last level the texts congratulate the player and offer a new
@@ -314,7 +351,7 @@ def draw_victory(surface, mouse_pos, play_button, exit_button, last_level=True):
     """
     if last_level:
         title = "YOU ESCAPED!"
-        subtitle = "Beyond the labyrinth, a lush forest awaits."
+        subtitle = "Beyond the labyrinth, forest awaits."
         button_text = "PLAY AGAIN"
     else:
         title = "WELL DONE!"
@@ -333,6 +370,33 @@ def draw_victory(surface, mouse_pos, play_button, exit_button, last_level=True):
     draw_text(
         surface, subtitle,
         FONT_SUBTITLE, WHITE, (500, 145)
+    )
+
+    # Collected items
+    coin_box = pygame.Rect(270, 220, 210, 75)
+    torch_box = pygame.Rect(520, 220, 210, 75)
+
+    pygame.draw.rect(surface, DARK, coin_box, border_radius=10)
+    pygame.draw.rect(surface, DARK, torch_box, border_radius=10)
+    pygame.draw.rect(surface, BUTTON_BORDER, coin_box, 2, border_radius=10)
+    pygame.draw.rect(surface, BUTTON_BORDER, torch_box, 2, border_radius=10)
+
+    draw_text(
+        surface, "COINS", FONT_SMALL, WHITE,
+        (coin_box.centerx, coin_box.centery - 13)
+    )
+    draw_text(
+        surface, str(coins_collected), FONT_BUTTON, WHITE,
+        (coin_box.centerx, coin_box.centery + 17)
+    )
+
+    draw_text(
+        surface, "TORCHES", FONT_SMALL, WHITE,
+        (torch_box.centerx, torch_box.centery - 13)
+    )
+    draw_text(
+        surface, str(torches_collected), FONT_BUTTON, WHITE,
+        (torch_box.centerx, torch_box.centery + 17)
     )
 
     draw_button(surface, play_button, button_text, mouse_pos)

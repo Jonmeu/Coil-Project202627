@@ -15,14 +15,14 @@ class Object_color(StrEnum):
     """Named pygame colours used to draw tiles and walls."""
 
     GRAY = "gray"
-    GREEN = "green"
+    GREEN = "#263D35"
     RED = "red"
     YELLOW = "yellow"
     ORANGE = "orange"
     DARK_GREEN = "darkgreen"
     FLOOR = "wheat"  # walkable floor tile ("-", "c", "t")
-    START = "dodgerblue"  # start tile ("S")
-    EXIT = "purple"  # exit tile ("E")
+    START = "#B69A68"  # start tile ("S")
+    EXIT = "#765A3A"  # exit tile ("E")
 
 
 __all__ = ["Object_name", "Object_color"]
