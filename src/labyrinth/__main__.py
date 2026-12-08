@@ -1,3 +1,4 @@
+from pathlib import Path
 import pygame
 from labyrinth.objects.wall import Wall
 from labyrinth.objects.object_enum import Object_color, Object_name
@@ -8,7 +9,19 @@ from labyrinth.objects.item import Item
 from labyrinth.screens import ui
 
 
+def read_dev_mode() -> bool:
+    env_file = Path(__file__).parents[2] / ".env"
+    if not env_file.exists():
+        return False
+    for line in env_file.read_text().splitlines():
+        if line.replace(" ", "").lower() == "dev=true":
+            return True
+    return False
+
+
 def main() -> None:
+    DEV = read_dev_mode()
+
     # pygame setup
     pygame.init()
     ui.init_ui()
@@ -92,13 +105,18 @@ def main() -> None:
                 if state == "victory":
 
                     if play_button.collidepoint(click_pos):
+                        level_number += 1
+                        if level_number == len(LEVELS):
+                            level_number = 0
+                            player = Player(pos_x=0, pos_y=0)
+                        level_changed = True
                         state = "playing"
 
                     if victory_exit_button.collidepoint(click_pos):
                         running = False
 
             #Temporary condition to show victory screen
-            if event.type == pygame.KEYDOWN:
+            if DEV and event.type == pygame.KEYDOWN:
 
                 if state == "playing" and event.key == pygame.K_F10:
                     state = "victory"
@@ -246,6 +264,11 @@ def main() -> None:
 
             # draw the player's inventory on the right side of the screen
             player.draw_inventory(screen, (len(lvl[0])+ 5)*TILE, TILE, TILE)
+
+            player_row = player.rect.centery // TILE - 1
+            player_column = player.rect.centerx // TILE - 1
+            if lvl[player_row][player_column] == "E":
+                state = "victory"
 
         if state == "victory":
 
