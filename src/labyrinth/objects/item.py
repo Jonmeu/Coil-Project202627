@@ -18,7 +18,7 @@ _ITEM_IMAGE_FILES = {
 
 
 @lru_cache
-def _load_item_image(name: Object_name) -> pygame.Surface:
+def load_item_image(name: Object_name) -> pygame.Surface:
     """Load the unscaled image of an item type.
 
     The result is cached, so every image file is read from disk only once.
@@ -54,7 +54,7 @@ class Item(Object):
 
     def __post_init__(self) -> None:
         # Scale the shared source image to the tile size of the current level
-        source_image = _load_item_image(self.name)
+        source_image = load_item_image(self.name)
         self.image = pygame.transform.scale(source_image, (self.size_x, self.size_y))
 
     def draw_item(self, screen: pygame.Surface) -> None:
@@ -62,4 +62,4 @@ class Item(Object):
         if not self.collected:
             screen.blit(self.image, (self.pos_x, self.pos_y))
 
-__all__ = ["Item"]
+__all__ = ["Item", "load_item_image"]

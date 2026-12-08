@@ -2,7 +2,7 @@
 
 The game has three states:
     "menu"     start screen with START / EXIT buttons
-    "playing"  the maze, drawn tile by tile, with the inventory on the right
+    "playing"  the maze, drawn tile by tile, with the info sidebar on the right
     "victory"  shown after reaching the exit; leads to the next level or restarts
 """
 
@@ -15,6 +15,22 @@ from labyrinth.map.levels import LEVELS
 from labyrinth.characters.player import Player
 from labyrinth.objects.item import Item
 from labyrinth.screens import ui
+from labyrinth.screens import sidebar
+
+
+# Movement keys: every direction works with the arrow keys and with WASD
+MOVE_UP_KEYS = (pygame.K_UP, pygame.K_w)
+MOVE_DOWN_KEYS = (pygame.K_DOWN, pygame.K_s)
+MOVE_LEFT_KEYS = (pygame.K_LEFT, pygame.K_a)
+MOVE_RIGHT_KEYS = (pygame.K_RIGHT, pygame.K_d)
+
+
+def any_pressed(keys, key_list) -> bool:
+    """Return True if at least one key of ``key_list`` is held down.
+
+    ``keys`` is the result of pygame.key.get_pressed().
+    """
+    return any(keys[key] for key in key_list)
 
 
 def read_env() -> dict:
@@ -31,13 +47,14 @@ def read_env() -> dict:
 
 def main() -> None:
     env = read_env()
-    # DEV enables debug keys (F10, 1-3, D); SPEED is the number of moves per second
+    # DEV enables debug keys (F10, 1-3, L); SPEED is the number of moves per second
     DEV = env.get("DEV", "false").lower() == "true"
     SPEED = int(env.get("SPEED", "7"))
 
     # pygame setup
     pygame.init()
     ui.init_ui()
+    sidebar.init_sidebar()
     screen = pygame.display.set_mode((1280, 720))#flags=pygame.FULLSCREEN)
     clock = pygame.time.Clock()
     running = True
@@ -98,10 +115,16 @@ def main() -> None:
 
     #PLAYER_SPEED = 36
 
+    # The sidebar always takes the right edge of the window
+    sidebar_rect = pygame.Rect(
+        screen.get_width() - sidebar.SIDEBAR_WIDTH, 0,
+        sidebar.SIDEBAR_WIDTH, screen.get_height()
+    )
+
     level_number = 0  # index into LEVELS
     level_changed = True  # True -> (re)load the level at the start of the next frame
     player = Player(pos_x=0, pos_y=0)
-    darkness = True  # can be toggled with D in DEV mode
+    darkness = True  # can be toggled with L in DEV mode
     last_move_time = 0  # ticks of the last move, used to limit the movement speed
 
 
@@ -154,7 +177,9 @@ def main() -> None:
                 if event.key == pygame.K_3:
                     level_number = 2
                     level_changed = True
-                if event.key == pygame.K_d:
+                # L ("light") toggles the darkness. It is not D, because
+                # D is used for moving right (WASD).
+                if event.key == pygame.K_l:
                     darkness = not darkness
 
 
@@ -162,8 +187,12 @@ def main() -> None:
         if level_changed:
             lvl: list = draw_lvl(LEVELS[level_number]["file"])
             view_range: int = LEVELS[level_number]["view_range"]
-            # Tile size: the map plus a one tile margin has to fit in the window height
-            TILE = screen.get_height() // (len(lvl) + 2)
+            # Tile size: the map plus a one tile margin on each side has to fit
+            # in the window height and in the width left of the sidebar
+            TILE = min(
+                screen.get_height() // (len(lvl) + 2),
+                sidebar_rect.left // (len(lvl[0]) + 2)
+            )
             #TILE = TILE - TILE % PLAYER_SPEED
             # The player always moves exactly one tile per step
             PLAYER_SPEED = TILE
@@ -258,22 +287,24 @@ def main() -> None:
                 pos_row+=1
             pos_row = 1
 
-            # Capture key presses (only one direction at a time)
+            # Capture key presses: arrow keys or WASD. Only one direction is
+            # used at a time; if several are held, up wins over down over
+            # left over right.
             keys = pygame.key.get_pressed()
 
             dx = 0
             dy = 0
 
-            if keys[pygame.K_UP]:
+            if any_pressed(keys, MOVE_UP_KEYS):
                 dy = -PLAYER_SPEED
 
-            elif keys[pygame.K_DOWN]:
+            elif any_pressed(keys, MOVE_DOWN_KEYS):
                 dy = PLAYER_SPEED
 
-            elif keys[pygame.K_LEFT]:
+            elif any_pressed(keys, MOVE_LEFT_KEYS):
                 dx = -PLAYER_SPEED
 
-            elif keys[pygame.K_RIGHT]:
+            elif any_pressed(keys, MOVE_RIGHT_KEYS):
                 dx = PLAYER_SPEED
 
             # Move the player at most SPEED times per second; walls block the move
@@ -299,13 +330,16 @@ def main() -> None:
                     torch.collected = True
                     player.collect_item(torch)
 
-            # draw the player's inventory on the right side of the screen
-            player.draw_inventory(screen, (len(lvl[0])+ 5)*TILE, TILE, TILE)
-
-            # Level number below the inventory
-            level_text = f"Level {level_number + 1} / {len(LEVELS)}"
-            level_text_center = ((len(lvl[0]) + 5) * TILE + 5 * TILE // 2, len(lvl) * TILE + TILE // 2)
-            ui.draw_text(screen, level_text, ui.FONT_BUTTON, ui.WHITE, level_text_center)
+            # Info sidebar on the right: current level, coins and torches
+            sidebar.draw_sidebar(screen, sidebar_rect, sidebar.SidebarInfo(
+                level_number=level_number,
+                level_count=len(LEVELS),
+                coins_collected=player.count_items(Object_name.ITEM_COIN),
+                coins_total=len(coins),
+                torches_collected=player.count_items(Object_name.ITEM_TORCH),
+                torches_total=len(torches),
+                run_coins=player.collected_coins,
+            ))
 
             # The level is finished when the player stands on the exit tile
             player_row = player.rect.centery // TILE - 1
