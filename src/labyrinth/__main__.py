@@ -67,7 +67,7 @@ def main() -> None:
         column = pos_x // TILE
         player_row = player.rect.centery // TILE
         player_column = player.rect.centerx // TILE
-        sight = view_range + 2 * player.torches_collected_on_current_level()
+        sight = view_range + 3 * player.torches_collected_on_current_level()
         return (row - player_row) ** 2 + (column - player_column) ** 2 <= sight ** 2
 
 
