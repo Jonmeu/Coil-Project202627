@@ -11,7 +11,8 @@ are scattered along the paths.
 - **Darkness.** Only the tiles inside your circle of light are drawn.
 - **Torches.** Every torch you pick up on a level adds one tile to your view range.
 - **Coins.** Collect them along the way; your total is counted over all levels.
-- **Inventory.** The items you collected are shown next to the maze.
+- **Info sidebar.** A panel on the right shows the current level and the
+  coins and torches you collected.
 - **Menu and victory screens.** Both are drawn by hand from pygame shapes.
 
 ## Requirements
@@ -41,10 +42,10 @@ labyrinth                      # or: python -m labyrinth
 
 ## How to play
 
-| Key          | Action          |
-|--------------|-----------------|
-| Arrow keys   | Move one tile   |
-| Mouse        | Menu buttons    |
+| Key                           | Action        |
+|-------------------------------|---------------|
+| Arrow keys or `W` `A` `S` `D` | Move one tile |
+| Mouse                         | Menu buttons  |
 
 Walk from the blue **start** tile to the purple **exit** tile. When you reach
 the exit, the next level starts. After the last level you can play again from
@@ -52,11 +53,11 @@ the beginning.
 
 ### Debug keys (only with `DEV=true`)
 
-| Key       | Action                          |
-|-----------|---------------------------------|
-| `F10`     | Finish the current level        |
-| `1` `2` `3` | Jump to level 1, 2 or 3       |
-| `D`       | Turn the darkness on or off     |
+| Key         | Action                              |
+|-------------|-------------------------------------|
+| `F10`       | Finish the current level            |
+| `1` `2` `3` | Jump to level 1, 2 or 3             |
+| `L`         | Turn the darkness (light) on or off |
 
 ## Configuration
 
@@ -100,7 +101,7 @@ All rows must have the same length, and the outer border should be walls.
    {"file": "lvl4/map4.txt", "view_range": 3},
    ```
 
-The tile size is calculated automatically from the number of rows.
+The tile size is calculated automatically, so the map always fits next to the sidebar.
 
 ## Project structure
 
@@ -121,7 +122,8 @@ src/labyrinth/
 │   ├── wall.py            # Wall tiles
 │   └── img/               # Item images
 └── screens/
-    └── ui.py              # Start and victory screens
+    ├── ui.py              # Start and victory screens
+    └── sidebar.py         # Info sidebar shown while playing
 ```
 
 ## Development
