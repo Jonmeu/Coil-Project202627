@@ -1,3 +1,11 @@
+"""Entry point of the Labyrinth game: window setup and the main game loop.
+
+The game has three states:
+    "menu"     start screen with START / EXIT buttons
+    "playing"  the maze, drawn tile by tile, with the inventory on the right
+    "victory"  shown after reaching the exit; leads to the next level or restarts
+"""
+
 from pathlib import Path
 import pygame
 from labyrinth.objects.wall import Wall
@@ -10,6 +18,7 @@ from labyrinth.screens import ui
 
 
 def read_env() -> dict:
+    """Read KEY=VALUE pairs from the .env file in the project root (if it exists)."""
     settings = {}
     env_file = Path(__file__).parents[2] / ".env"
     if env_file.exists():
@@ -22,6 +31,7 @@ def read_env() -> dict:
 
 def main() -> None:
     env = read_env()
+    # DEV enables debug keys (F10, 1-3, D); SPEED is the number of moves per second
     DEV = env.get("DEV", "false").lower() == "true"
     SPEED = int(env.get("SPEED", "7"))
 
@@ -33,6 +43,8 @@ def main() -> None:
     running = True
 
 
+    # Menu and victory screens are drawn on a fixed size surface and then
+    # scaled (keeping the aspect ratio) and centred in the window.
     UI_WIDTH = 1000
     UI_HEIGHT = 700
 
@@ -56,11 +68,14 @@ def main() -> None:
     )
 
     def to_ui_coordinates(pos):
+        """Convert window coordinates (e.g. the mouse) to UI surface coordinates."""
         x = int((pos[0] - ui_offset[0]) / ui_scale)
         y = int((pos[1] - ui_offset[1]) / ui_scale)
         return (x, y)
 
     def is_visible(pos_x, pos_y):
+        """Return True if the tile at this pixel position is inside the player's
+        circle of light (or darkness is off)."""
         if not darkness:
             return True
         row = pos_y // TILE
@@ -73,7 +88,7 @@ def main() -> None:
 
     state = "menu"
 
-
+    # Buttons in UI surface coordinates
     start_button = pygame.Rect(375, 485, 250, 58)
     menu_exit_button = pygame.Rect(375, 560, 250, 58)
 
@@ -83,12 +98,12 @@ def main() -> None:
 
     #PLAYER_SPEED = 36
 
-    level_number = 0
-    level_changed = True
+    level_number = 0  # index into LEVELS
+    level_changed = True  # True -> (re)load the level at the start of the next frame
     player = Player(pos_x=0, pos_y=0)
-    darkness = True
-    last_move_time = 0
-    
+    darkness = True  # can be toggled with D in DEV mode
+    last_move_time = 0  # ticks of the last move, used to limit the movement speed
+
 
     while running:
         # poll for events
@@ -114,6 +129,7 @@ def main() -> None:
 
                     if play_button.collidepoint(click_pos):
                         level_number += 1
+                        # After the last level start a new run from level 1
                         if level_number == len(LEVELS):
                             level_number = 0
                             player = Player(pos_x=0, pos_y=0)
@@ -123,7 +139,7 @@ def main() -> None:
                     if victory_exit_button.collidepoint(click_pos):
                         running = False
 
-            #Temporary condition to show victory screen
+            # Debug keys, only active when DEV=true in .env
             if DEV and event.type == pygame.KEYDOWN:
 
                 if state == "playing" and event.key == pygame.K_F10:
@@ -142,19 +158,23 @@ def main() -> None:
                     darkness = not darkness
 
 
+        # ---- Load a level ----
         if level_changed:
             lvl: list = draw_lvl(LEVELS[level_number]["file"])
             view_range: int = LEVELS[level_number]["view_range"]
+            # Tile size: the map plus a one tile margin has to fit in the window height
             TILE = screen.get_height() // (len(lvl) + 2)
             #TILE = TILE - TILE % PLAYER_SPEED
-            PLAYER_SPEED = TILE 
+            # The player always moves exactly one tile per step
+            PLAYER_SPEED = TILE
             wall = Wall(pos_x=0, pos_y=0, size_x=TILE, size_y=TILE, color=Object_color.GREEN)
 
             start_row, start_column = find_tile(lvl, "S")
             # set the player's position to the starting tile
             player.new_position(pos_x=(start_column + 1) * TILE, pos_y=(start_row + 1) * TILE, size=TILE)
             player.inventory.clear()
-            #create items - must be created after lvl is drawn, because items are created based on lvl
+            # Create the items - this has to happen after the map is loaded and
+            # the tile size is known, because items are placed by map tile
             coins = []
             torches = []
 
@@ -184,11 +204,13 @@ def main() -> None:
                         )
 
                         torches.append(torch)
+            # Count what this level offers for the run totals
             player.available_coins += len(coins)
             player.available_torches += len(torches)
             level_changed = False
 
 
+        # ---- Start screen ----
         if state == "menu":
 
             ui.draw_menu(
@@ -207,11 +229,13 @@ def main() -> None:
 
             screen.blit(scaled_ui, ui_offset)
 
-            # fill the screen with a color to wipe away anything from last frame
-
+        # ---- Maze ----
         if state == "playing":
 
+            # Wipe away everything from the last frame
             screen.fill("black")
+
+            # Draw the visible tiles; the map starts one tile from the top-left corner
 
             pos_row: int = 1
             pos_column: int = 1
@@ -234,7 +258,7 @@ def main() -> None:
                 pos_row+=1
             pos_row = 1
 
-            # capture key presses
+            # Capture key presses (only one direction at a time)
             keys = pygame.key.get_pressed()
 
             dx = 0
@@ -252,7 +276,7 @@ def main() -> None:
             elif keys[pygame.K_RIGHT]:
                 dx = PLAYER_SPEED
 
-            # move the player based on key presses and check for collisions
+            # Move the player at most SPEED times per second; walls block the move
             if pygame.time.get_ticks() - last_move_time >= 1000 // SPEED:
                 if dx != 0 or dy != 0:
                     player.move(dx, dy, lvl, TILE)
@@ -260,7 +284,7 @@ def main() -> None:
 
             player.draw(screen)
 
-            # draw items and check for collisions with the player
+            # Draw the items and pick them up when the player stands on them
             for coin in coins:
                 if is_visible(coin.pos_x, coin.pos_y):
                     coin.draw_item(screen)
@@ -278,15 +302,18 @@ def main() -> None:
             # draw the player's inventory on the right side of the screen
             player.draw_inventory(screen, (len(lvl[0])+ 5)*TILE, TILE, TILE)
 
+            # Level number below the inventory
             level_text = f"Level {level_number + 1} / {len(LEVELS)}"
             level_text_center = ((len(lvl[0]) + 5) * TILE + 5 * TILE // 2, len(lvl) * TILE + TILE // 2)
             ui.draw_text(screen, level_text, ui.FONT_BUTTON, ui.WHITE, level_text_center)
 
+            # The level is finished when the player stands on the exit tile
             player_row = player.rect.centery // TILE - 1
             player_column = player.rect.centerx // TILE - 1
             if lvl[player_row][player_column] == "E":
                 state = "victory"
 
+        # ---- Victory screen ----
         if state == "victory":
 
             ui.draw_victory(

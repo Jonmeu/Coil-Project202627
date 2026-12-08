@@ -1,6 +1,14 @@
+"""Menu and victory screens.
+
+These screens are drawn on a fixed 1000x700 surface which __main__ scales
+to the window size, so all coordinates in this module are in that space.
+"""
+
 import pygame
 
+
 def init_ui():
+    """Create the fonts. Must be called after pygame.init()."""
     global FONT_TITLE, FONT_SUBTITLE, FONT_BUTTON, FONT_SMALL
 
     FONT_TITLE = pygame.font.SysFont("georgia", 58, bold=True)
@@ -12,22 +20,22 @@ WHITE = (244, 239, 218)
 DARK = (24, 35, 29)
 BUTTON = (66, 83, 55)
 BUTTON_HOVER = (105, 126, 75)
-BUTTON_BORDER = (190, 173, 119)
+BUTTON_BORDER = (190, 173, 119)  # gold-ish outline used for panels and buttons
 
 
 # --------------------------------------------------
-# ELEMENTY WSPÓLNE
+# SHARED ELEMENTS
 # --------------------------------------------------
 
 def draw_text(surface, text, font, color, center):
-    """Wyświetla tekst wyśrodkowany w podanym punkcie."""
+    """Draw text centred on the given point."""
     image = font.render(text, True, color)
     rect = image.get_rect(center=center)
     surface.blit(image, rect)
 
 
 def draw_button(surface, rect, text, mouse_pos):
-    """Rysuje przycisk i zmienia jego kolor po najechaniu kursorem."""
+    """Draw a button; it gets a lighter colour while the mouse hovers over it."""
     hovered = rect.collidepoint(mouse_pos)
 
     color = BUTTON_HOVER if hovered else BUTTON
@@ -40,25 +48,25 @@ def draw_button(surface, rect, text, mouse_pos):
 
 
 # --------------------------------------------------
-# TŁO: LEŚNA POLANA
+# BACKGROUND: FOREST CLEARING
 # --------------------------------------------------
 
 def draw_tree(surface, x, y, size):
-    """Rysuje prostą, stylizowaną sosnę z kilku wielokątów."""
-    # Cień
+    """Draw a simple stylised pine tree made of a few polygons."""
+    # Shadow
     pygame.draw.ellipse(
         surface, (25, 37, 27),
         (x - size * 0.48, y + size * 0.72, size * 0.96, size * 0.25)
     )
 
-    # Pień
+    # Trunk
     trunk_width = max(8, int(size * 0.18))
     pygame.draw.rect(
         surface, (83, 58, 38),
         (x - trunk_width // 2, y + size * 0.45, trunk_width, size * 0.55)
     )
 
-    # Korona – trzy warstwy
+    # Crown - three layers
     pygame.draw.polygon(
         surface, (28, 58, 39),
         [(x, y - size * 0.65),
@@ -80,15 +88,15 @@ def draw_tree(surface, x, y, size):
 
 
 def draw_forest(surface):
-    """Rysuje leśne tło i polanę pośrodku ekranu."""
+    """Draw the forest background with a clearing in the middle of the screen."""
     surface.fill((27, 45, 34))
 
-    # Delikatne plamy światła w lesie
+    # Soft patches of light in the forest
     pygame.draw.ellipse(surface, (39, 62, 42), (-120, 40, 420, 260))
     pygame.draw.ellipse(surface, (35, 58, 39), (650, 20, 480, 300))
     pygame.draw.ellipse(surface, (34, 55, 37), (250, 470, 520, 300))
 
-    # Drzewa przy krawędziach – środek pozostaje wolny
+    # Trees along the edges - the centre stays free
     trees = [
         (45, 105, 125), (155, 35, 105), (280, 75, 90),
         (420, 20, 100), (580, 35, 105), (750, 55, 115),
@@ -101,12 +109,12 @@ def draw_forest(surface):
     for x, y, size in trees:
         draw_tree(surface, x, y, size)
 
-    # Polana
+    # Clearing
     pygame.draw.ellipse(surface, (25, 37, 27), (175, 145, 650, 480))
     pygame.draw.ellipse(surface, (105, 119, 75), (185, 130, 630, 470))
     pygame.draw.ellipse(surface, (125, 133, 84), (230, 165, 540, 390))
 
-    # Drobne kępki trawy
+    # Small tufts of grass
     grass_marks = [
         (280, 250), (350, 195), (690, 230), (740, 390),
         (300, 470), (650, 520), (460, 555), (550, 190),
@@ -118,6 +126,7 @@ def draw_forest(surface):
 
 
 def draw_menu_background(surface):
+    """Draw the dark start screen background with a faint glow in the centre."""
     surface.fill((5, 8, 7))
 
     surface_width, surface_height = surface.get_size()
@@ -128,11 +137,11 @@ def draw_menu_background(surface):
 
 
 def draw_hatch(surface, is_open):
-    """Rysuje właz na poziomie ziemi; otwarty prowadzi w ciemność pod spodem."""
+    """Draw a hatch at ground level; when open it leads into the darkness below."""
     x, y = 410, 315
     width, height = 180, 112
 
-    # Niewielki ślad ziemi wokół włazu – bez wystającej ramy.
+    # A small patch of soil around the hatch - no raised frame.
     pygame.draw.ellipse(
         surface, (55, 62, 40),
         (x - 22, y - 10, width + 44, height + 28)
@@ -143,7 +152,7 @@ def draw_hatch(surface, is_open):
     )
 
     if not is_open:
-        # Zamknięta pokrywa leży równo z podłożem.
+        # The closed lid lies flush with the ground.
         hatch_rect = pygame.Rect(x, y, width, height)
         pygame.draw.rect(surface, (28, 27, 21), hatch_rect.inflate(8, 8), border_radius=4)
         pygame.draw.rect(surface, (91, 61, 38), hatch_rect, border_radius=3)
@@ -164,7 +173,7 @@ def draw_hatch(surface, is_open):
                     (x + 5, board_y + 2), (x + width - 5, board_y + 2), 2
                 )
 
-        # Delikatne słoje drewna.
+        # Subtle wood grain.
         for grain_x, grain_y, length in (
             (x + 24, y + 18, 38), (x + 91, y + 43, 52),
             (x + 35, y + 73, 44), (x + 112, y + 96, 35),
@@ -174,7 +183,7 @@ def draw_hatch(surface, is_open):
                 (grain_x, grain_y), (grain_x + length, grain_y - 2), 1
             )
 
-        # Płaskie metalowe okucia i uchwyt.
+        # Flat metal braces and the handle.
         for brace_y in (y + 18, y + height - 18):
             pygame.draw.line(
                 surface, (72, 72, 61),
@@ -196,8 +205,8 @@ def draw_hatch(surface, is_open):
         )
 
     else:
-        # Pokrywa jest odchylona w stronę górnej części polany i leży płasko na trawie.
-        # Rysujemy ją najpierw, aby jej dolna krawędź schodziła pod krawędź otworu.
+        # The lid is flipped open towards the top of the clearing and lies flat on the grass.
+        # It is drawn first so that its lower edge disappears under the rim of the opening.
         lid_points = [
             (x + 9, y + 5),
             (x + 22, y - 91),
@@ -213,7 +222,7 @@ def draw_hatch(surface, is_open):
         pygame.draw.polygon(surface, (112, 76, 44), lid_points)
         pygame.draw.polygon(surface, (153, 111, 69), lid_points, 3)
 
-        # Podział pokrywy na deski i subtelne usłojenie.
+        # Split the lid into boards and add subtle grain.
         for offset in (0.25, 0.50, 0.75):
             left_x = int(x + 9 + (13 * offset))
             right_x = int(x + width - 9 - (13 * offset))
@@ -227,7 +236,7 @@ def draw_hatch(surface, is_open):
                 (left_x + 3, line_y - 2), (right_x - 3, line_y - 2), 1
             )
 
-        # Zawiasy przy krawędzi otworu.
+        # Hinges at the edge of the opening.
         for hinge_x in (x + 38, x + width - 38):
             pygame.draw.line(
                 surface, (76, 75, 61),
@@ -235,7 +244,7 @@ def draw_hatch(surface, is_open):
             )
             pygame.draw.circle(surface, (170, 161, 130), (hinge_x, y + 5), 3)
 
-        # Cienka krawędź ziemi i ciemny otwór prowadzący pod powierzchnię.
+        # Thin rim of soil and the dark opening leading underground.
         opening_outer = pygame.Rect(x - 2, y - 2, width + 4, height + 4)
         pygame.draw.rect(surface, (67, 48, 31), opening_outer, border_radius=6)
         pygame.draw.rect(surface, (139, 103, 64), opening_outer, 2, border_radius=6)
@@ -244,7 +253,7 @@ def draw_hatch(surface, is_open):
         pygame.draw.rect(surface, (12, 15, 13), opening, border_radius=4)
         pygame.draw.rect(surface, (5, 7, 6), opening.inflate(-18, -14), border_radius=3)
 
-        # Drabina stopniowo znika w ciemności.
+        # The ladder gradually fades into the darkness.
         pygame.draw.line(surface, (105, 78, 49), (x + 57, y + 22), (x + 62, y + height - 12), 5)
         pygame.draw.line(surface, (105, 78, 49), (x + 123, y + 22), (x + 118, y + height - 12), 5)
         for rung_y, rung_color in (
@@ -257,7 +266,7 @@ def draw_hatch(surface, is_open):
                 (x + 59, rung_y), (x + 121, rung_y), 4
             )
 
-        # Kilka źdźbeł trawy przy krawędzi włazu.
+        # A few blades of grass at the edge of the hatch.
         for gx, gy in ((x - 12, y + 15), (x - 18, y + 84),
                        (x + width + 5, y + height + 5), (x + width + 12, y - 4)):
             pygame.draw.line(surface, (70, 96, 53), (gx, gy), (gx - 4, gy - 8), 2)
@@ -265,14 +274,15 @@ def draw_hatch(surface, is_open):
 
 
 # --------------------------------------------------
-# EKRAN STARTOWY
+# START SCREEN
 # --------------------------------------------------
 
 def draw_menu(surface, mouse_pos, start_button, exit_button):
+    """Draw the start screen with the closed hatch and the START / EXIT buttons."""
     draw_menu_background(surface)
     draw_hatch(surface, is_open=False)
 
-    # Delikatny panel pod tytułem
+    # Subtle panel behind the title
     title_panel = pygame.Rect(245, 35, 510, 115)
     pygame.draw.rect(surface, (22, 35, 27), title_panel, border_radius=18)
     pygame.draw.rect(surface, BUTTON_BORDER, title_panel, 2, border_radius=18)
@@ -293,10 +303,15 @@ def draw_menu(surface, mouse_pos, start_button, exit_button):
 
 
 # --------------------------------------------------
-# EKRAN ZWYCIĘSTWA
+# VICTORY SCREEN
 # --------------------------------------------------
 
 def draw_victory(surface, mouse_pos, play_button, exit_button, last_level=True):
+    """Draw the screen shown after reaching an exit.
+
+    After the last level the texts congratulate the player and offer a new
+    game; otherwise they lead on to the next level.
+    """
     if last_level:
         title = "YOU ESCAPED!"
         subtitle = "Beyond the labyrinth, a lush forest awaits."
@@ -309,7 +324,7 @@ def draw_victory(surface, mouse_pos, play_button, exit_button, last_level=True):
     draw_forest(surface)
     draw_hatch(surface, is_open=True)
 
-    # Panel z komunikatem
+    # Panel with the message
     panel = pygame.Rect(245, 35, 510, 145)
     pygame.draw.rect(surface, (22, 35, 27), panel, border_radius=18)
     pygame.draw.rect(surface, BUTTON_BORDER, panel, 2, border_radius=18)
@@ -330,11 +345,11 @@ def draw_victory(surface, mouse_pos, play_button, exit_button, last_level=True):
 
 
 # --------------------------------------------------
-# EKRAN TYMCZASOWY – DO TESTOWANIA
+# TEMPORARY SCREEN - FOR TESTING (currently unused)
 # --------------------------------------------------
 
 def draw_playing_placeholder(surface):
-    """Zastępuje właściwy labirynt, dopóki nie zostanie zintegrowany."""
+    """Stand-in for the maze from before it was integrated."""
     draw_forest(surface)
     draw_text(surface, "MAZE GAME GOES HERE", FONT_TITLE, WHITE, (500, 280))
     draw_text(
