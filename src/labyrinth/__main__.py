@@ -23,7 +23,7 @@ def read_env() -> dict:
 def main() -> None:
     env = read_env()
     DEV = env.get("DEV", "false").lower() == "true"
-    SPEED = int(env.get("SPEED", "5"))
+    SPEED = int(env.get("SPEED", "7"))
 
     # pygame setup
     pygame.init()
@@ -67,7 +67,8 @@ def main() -> None:
         column = pos_x // TILE
         player_row = player.rect.centery // TILE
         player_column = player.rect.centerx // TILE
-        return (row - player_row) ** 2 + (column - player_column) ** 2 <= view_range ** 2
+        sight = view_range + 2 * player.torches_collected_on_current_level()
+        return (row - player_row) ** 2 + (column - player_column) ** 2 <= sight ** 2
 
 
     state = "menu"
