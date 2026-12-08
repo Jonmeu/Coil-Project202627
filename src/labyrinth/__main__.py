@@ -23,7 +23,7 @@ def read_env() -> dict:
 def main() -> None:
     env = read_env()
     DEV = env.get("DEV", "false").lower() == "true"
-    SPEED = int(env.get("SPEED", "15"))
+    SPEED = int(env.get("SPEED", "5"))
 
     # pygame setup
     pygame.init()
@@ -61,6 +61,8 @@ def main() -> None:
         return (x, y)
 
     def is_visible(pos_x, pos_y):
+        if not darkness:
+            return True
         row = pos_y // TILE
         column = pos_x // TILE
         player_row = player.rect.centery // TILE
@@ -83,6 +85,8 @@ def main() -> None:
     level_number = 0
     level_changed = True
     player = Player(pos_x=0, pos_y=0)
+    darkness = True
+    last_move_time = 0
     
 
     while running:
@@ -133,6 +137,8 @@ def main() -> None:
                 if event.key == pygame.K_3:
                     level_number = 2
                     level_changed = True
+                if event.key == pygame.K_d:
+                    darkness = not darkness
 
 
         if level_changed:
@@ -246,7 +252,10 @@ def main() -> None:
                 dx = PLAYER_SPEED
 
             # move the player based on key presses and check for collisions
-            player.move(dx, dy, lvl, TILE)
+            if pygame.time.get_ticks() - last_move_time >= 1000 // SPEED:
+                if dx != 0 or dy != 0:
+                    player.move(dx, dy, lvl, TILE)
+                    last_move_time = pygame.time.get_ticks()
 
             player.draw(screen)
 
@@ -267,6 +276,10 @@ def main() -> None:
 
             # draw the player's inventory on the right side of the screen
             player.draw_inventory(screen, (len(lvl[0])+ 5)*TILE, TILE, TILE)
+
+            level_text = f"Level {level_number + 1} / {len(LEVELS)}"
+            level_text_center = ((len(lvl[0]) + 5) * TILE + 5 * TILE // 2, len(lvl) * TILE + TILE // 2)
+            ui.draw_text(screen, level_text, ui.FONT_BUTTON, ui.WHITE, level_text_center)
 
             player_row = player.rect.centery // TILE - 1
             player_column = player.rect.centerx // TILE - 1
@@ -295,7 +308,7 @@ def main() -> None:
         # flip() the display to put your work on screen
         pygame.display.flip()
 
-        clock.tick(SPEED)
+        clock.tick(20)  # limits FPS to 20
 
     pygame.quit()
 
