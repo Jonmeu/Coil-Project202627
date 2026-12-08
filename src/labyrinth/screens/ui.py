@@ -296,7 +296,16 @@ def draw_menu(surface, mouse_pos, start_button, exit_button):
 # EKRAN ZWYCIĘSTWA
 # --------------------------------------------------
 
-def draw_victory(surface, mouse_pos, play_button, exit_button):
+def draw_victory(surface, mouse_pos, play_button, exit_button, last_level=True):
+    if last_level:
+        title = "YOU ESCAPED!"
+        subtitle = "Beyond the labyrinth, a lush forest awaits."
+        button_text = "PLAY AGAIN"
+    else:
+        title = "WELL DONE!"
+        subtitle = "A deeper labyrinth is waiting for you."
+        button_text = "NEXT LEVEL"
+
     draw_forest(surface)
     draw_hatch(surface, is_open=True)
 
@@ -305,13 +314,13 @@ def draw_victory(surface, mouse_pos, play_button, exit_button):
     pygame.draw.rect(surface, (22, 35, 27), panel, border_radius=18)
     pygame.draw.rect(surface, BUTTON_BORDER, panel, 2, border_radius=18)
 
-    draw_text(surface, "YOU ESCAPED!", FONT_TITLE, WHITE, (500, 91))
+    draw_text(surface, title, FONT_TITLE, WHITE, (500, 91))
     draw_text(
-        surface, "Beyond the labyrinth, a lush forest awaits.",
+        surface, subtitle,
         FONT_SUBTITLE, WHITE, (500, 145)
     )
 
-    draw_button(surface, play_button, "PLAY AGAIN", mouse_pos)
+    draw_button(surface, play_button, button_text, mouse_pos)
     draw_button(surface, exit_button, "EXIT", mouse_pos)
 
     draw_text(

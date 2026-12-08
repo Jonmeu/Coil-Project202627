@@ -9,18 +9,21 @@ from labyrinth.objects.item import Item
 from labyrinth.screens import ui
 
 
-def read_dev_mode() -> bool:
+def read_env() -> dict:
+    settings = {}
     env_file = Path(__file__).parents[2] / ".env"
-    if not env_file.exists():
-        return False
-    for line in env_file.read_text().splitlines():
-        if line.replace(" ", "").lower() == "dev=true":
-            return True
-    return False
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                settings[key.strip()] = value.strip()
+    return settings
 
 
 def main() -> None:
-    DEV = read_dev_mode()
+    env = read_env()
+    DEV = env.get("DEV", "false").lower() == "true"
+    SPEED = int(env.get("SPEED", "15"))
 
     # pygame setup
     pygame.init()
@@ -276,7 +279,8 @@ def main() -> None:
                 ui_surface,
                 mouse_pos,
                 play_button,
-                victory_exit_button
+                victory_exit_button,
+                last_level=level_number == len(LEVELS) - 1
             )
 
             screen.fill((5, 8, 7))
@@ -291,7 +295,7 @@ def main() -> None:
         # flip() the display to put your work on screen
         pygame.display.flip()
 
-        clock.tick(20)  # limits FPS to 50
+        clock.tick(SPEED)
 
     pygame.quit()
 
