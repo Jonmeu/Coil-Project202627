@@ -1,7 +1,29 @@
 from dataclasses import dataclass, field
-from.object import Object
-from .object_enum import Object_name, Object_color
+from functools import lru_cache
+from pathlib import Path
+
 import pygame
+
+from .object import Object
+from .object_enum import Object_name
+
+
+_ITEM_IMAGE_FILES = {
+    Object_name.ITEM_COIN: "coin_1.png",
+    Object_name.ITEM_TORCH: "new_torch.png",
+}
+
+
+@lru_cache
+def _load_item_image(name: Object_name) -> pygame.Surface:
+    try:
+        image_file = _ITEM_IMAGE_FILES[name]
+    except KeyError as exc:
+        raise ValueError(f"No image configured for item {name!r}") from exc
+
+    image_path = Path(__file__).parent / "img" / image_file
+    return pygame.image.load(str(image_path))
+
 
 @dataclass
 class Item(Object):
@@ -14,13 +36,16 @@ class Item(Object):
     pos_y: int
     size_x: int
     size_y: int
-    image: Object_color
+    image: pygame.Surface = field(init=False, repr=False)
 
     collected: bool = field(default=False, init=False)
-    
+
+    def __post_init__(self) -> None:
+        source_image = _load_item_image(self.name)
+        self.image = pygame.transform.scale(source_image, (self.size_x, self.size_y))
+
     def draw_item(self, screen: pygame.Surface) -> None:
         if not self.collected:
-            rect = pygame.Rect(self.pos_x, self.pos_y, self.size_x, self.size_y)
-            pygame.draw.rect(surface=screen, color=self.image, rect=rect)
+            screen.blit(self.image, (self.pos_x, self.pos_y))
 
 __all__ = ["Item"]
