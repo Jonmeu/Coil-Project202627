@@ -106,8 +106,11 @@ def main() -> None:
     state = "menu"
 
     # Buttons in UI surface coordinates
-    start_button = pygame.Rect(375, 485, 250, 58)
-    menu_exit_button = pygame.Rect(375, 560, 250, 58)
+    start_button = pygame.Rect(375, 420, 250, 54)
+    instructions_button = pygame.Rect(375, 490, 250, 54)
+    menu_exit_button = pygame.Rect(375, 560, 250, 54)
+
+    back_button = pygame.Rect(375, 550, 250, 54)
 
 
     play_button = pygame.Rect(375, 485, 250, 58)
@@ -143,10 +146,18 @@ def main() -> None:
                 if state == "menu":
 
                     if start_button.collidepoint(click_pos):
+                        level_changed = True
                         state = "playing"
+
+                    if instructions_button.collidepoint(click_pos):
+                        state = "instructions"
 
                     if menu_exit_button.collidepoint(click_pos):
                         running = False
+
+                if state == "instructions":                    
+                    if back_button.collidepoint(click_pos):
+                        state = "menu"
 
                 if state == "victory":
 
@@ -246,9 +257,19 @@ def main() -> None:
                 ui_surface,
                 mouse_pos,
                 start_button,
+                instructions_button,
                 menu_exit_button
             )
 
+        # ---- Instructions screen ----
+        elif state == "instructions":
+            ui.draw_instructions(
+                ui_surface,
+                mouse_pos,
+                back_button
+            )
+        # Draw menu and instructions screens
+        if state in ("menu", "instructions"):
             screen.fill((5, 8, 7))
 
             scaled_ui = pygame.transform.smoothscale(
@@ -257,6 +278,7 @@ def main() -> None:
             )
 
             screen.blit(scaled_ui, ui_offset)
+
 
         # ---- Maze ----
         if state == "playing":
@@ -350,11 +372,17 @@ def main() -> None:
         # ---- Victory screen ----
         if state == "victory":
 
+            # Get the cumulative totals for the whole run.
+            coins_collected = player.collected_coins
+            torches_collected = player.collected_torches
+
             ui.draw_victory(
                 ui_surface,
                 mouse_pos,
                 play_button,
                 victory_exit_button,
+                coins_collected=coins_collected,
+                torches_collected=torches_collected,
                 last_level=level_number == len(LEVELS) - 1
             )
 
